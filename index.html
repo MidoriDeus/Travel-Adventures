@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travel Adventures - Viajes Inolvidables</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+        }
+        
+        .hero-bg {
+            background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="%234f46e5"/><path d="M0 50 Q 25 30, 50 50 T 100 50" stroke="%23818cf8" stroke-width="2" fill="none"/></svg>');
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .section-padding {
+            padding: 100px 0;
+        }
+        
+        .floating {
+            animation: floating 4s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-25px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .scroll-animation {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.6s ease-out;
+        }
+        
+        .scroll-animation.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        
+        .travel-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+        }
+        
+        .travel-card:hover {
+            transform: translateY(-15px) scale(1.03);
+            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(90deg, #4f46e5, #7c3aed, #db2777);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .mountain-line {
+            position: relative;
+        }
+        
+        .mountain-line::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(90deg, #4f46e5, #7c3aed);
+            border-radius: 2px;
+        }
+        
+        .destination-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .trip-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 1rem;
+            height: 400px;
+        }
+        
+        .trip-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.9));
+            padding: 2rem 1.5rem 1.5rem;
+            transition: transform 0.3s ease;
+            transform: translateY(20px);
+        }
+        
+        .trip-card:hover .trip-overlay {
+            transform: translateY(0);
+        }
+        
+        .rating {
+            color: #fbbf24;
+        }
+        
+        .map-pin {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #ef4444;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .countdown-box {
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 1rem;
+            min-width: 80px;
+            text-align: center;
+        }
+        
+        .countdown-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #a78bfa;
+        }
+        
+        .countdown-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white">
+    <!-- Header -->
+    <header class="fixed w-full z-50 bg-gray-900/80 backdrop-blur-md py-4">
+        <div class="container mx-auto px-4 flex justify-between items-center">
+            <div class="text-2xl font-bold gradient-text">Travel<span class="text-purple-400">Quest</span></div>
+            <nav class="hidden md:block">
+                <ul class="flex space-x-8">
+                    <li><a href="#home" class="hover:text-purple-400 transition">Inicio</a></li>
+                    <li><a href="#destinations" class="hover:text-purple-400 transition">Destinos</a></li>
+                    <li><a href="#tours" class="hover:text-purple-400 transition">Tours</a></li>
+                    <li><a href="#experiences" class="hover:text-purple-400 transition">Experiencias</a></li>
+                    <li><a href="#reviews" class="hover:text-purple-400 transition">Opiniones</a></li>
+                    <li><a href="#contact" class="hover:text-purple-400 transition">Contacto</a></li>
+                </ul>
+            </nav>
+            <button class="md:hidden text-xl">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-bg min-h-screen flex items-center pt-16">
+        <div class="container mx-auto px-4 py-20">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div class="text-content">
+                    <h1 class="text-5xl md:text-6xl font-bold mb-6 leading-tight">
+                        Explora el <span class="gradient-text">Mundo</span> <br>Con Nosotros
+                    </h1>
+                    <p class="text-xl text-gray-300 mb-8 max-w-lg">
+                        Descubre destinos increíbles con experiencias únicas que recordarás para siempre.
+                    </p>
+                    <div class="flex flex-wrap gap-4">
+                        <button class="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-semibold py-3 px-8 rounded-full transition duration-300 transform hover:scale-105">
+                            Ver Destinos
+                        </button>
+                        <button class="border-2 border-purple-500 text-purple-400 hover:bg-purple-500 hover:text-white font-semibold py-3 px-8 rounded-full transition duration-300">
+                            Planear Viaje
+                        </button>
+                    </div>
+                </div>
+                <div class="visual-content flex justify-center">
+                    <div class="relative w-80 h-80">
+                        <div class="absolute inset-0 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-2xl transform rotate-6"></div>
+                        <div class="absolute inset-0 bg-gradient-to-r from-pink-500 to-rose-500 rounded-2xl transform -rotate-6"></div>
+                        <div class="absolute inset-4 bg-gray-900 rounded-2xl flex items-center justify-center z-10 floating">
+                            <div class="text-center">
+                                <i class="fas fa-globe-americas text-6xl text-purple-400 mb-4"></i>
+                                <p class="text-xl font-semibold">Viaja con Propósito</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Destinations Section -->
+    <section id="destinations" class="section-padding bg-gray-800">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 mountain-line inline-block">Destinos <span class="gradient-text">Populares</span></h2>
+                <p class="text-gray-400 max-w-2xl mx-auto mt-8">
+                    Explora los lugares más asombrosos del mundo con nosotros
+                </p>
+            </div>
+            
+            <div class="destination-grid">
+                <!-- Destination 1 -->
+                <div class="trip-card travel-card">
+                    <div class="bg-gradient-to-r from-blue-500 to-cyan-500 w-full h-full"></div>
+                    <div class="map-pin">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div class="trip-overlay">
+                        <h3 class="text-2xl font-bold mb-2">Santorini, Grecia</h3>
+                        <div class="rating mb-2">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <p class="text-gray-300">Casas blancas, atardeceres mágicos y aguas cristalinas</p>
+                    </div>
+                </div>
+                
+                <!-- Destination 2 -->
+                <div class="trip-card travel-card">
+                    <div class="bg-gradient-to-r from-emerald-500 to-teal-500 w-full h-full"></div>
+                    <div class="map-pin">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div class="trip-overlay">
+                        <h3 class="text-2xl font-bold mb-2">Bali, Indonesia</h3>
+                        <div class="rating mb-2">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star-half-alt"></i>
+                        </div>
+                        <p class="text-gray-300">Templos antiguos, arrozales y cultura vibrante</p>
+                    </div>
+                </div>
+                
+                <!-- Destination 3 -->
+                <div class="trip-card travel-card">
+                    <div class="bg-gradient-to-r from-amber-500 to-orange-500 w-full h-full"></div>
+                    <div class="map-pin">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div class="trip-overlay">
+                        <h3 class="text-2xl font-bold mb-2">Safari, Kenia</h3>
+                        <div class="rating mb-2">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <p class="text-gray-300">Fauna salvaje, paisajes impresionantes y aventuras</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tours Section -->
+    <section id="tours" class="section-padding">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 mountain-line inline-block">Nuestros <span class="gradient-text">Tours</span></h2>
+                <p class="text-gray-400 max-w-2xl mx-auto mt-8">
+                    Tours cuidadosamente diseñados para tu experiencia perfecta
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Tour 1 -->
+                <div class="travel-card glass-effect p-8 rounded-2xl">
+                    <div class="text-indigo-400 text-4xl mb-4">
+                        <i class="fas fa-mountain"></i>
+                    </div>
+                    <h3 class="text-2xl font-semibold mb-3">Aventura Montañesa</h3>
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-xl font-bold">$750.000 CLP</span>
+                        <span class="bg-indigo-500 text-white py-1 px-3 rounded-full text-sm">7 días</span>
+                    </div>
+                    <p class="text-gray-400 mb-4">
+                        Rutas senderistas, vistas panorámicas y alojamiento en cabañas rústicas.
+                    </p>
+                    <ul class="space-y-2 mb-6">
+                        <li class="flex items-center">
+                            <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                            <span>Guias expertos</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                            <span>Transporte incluido</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                            <span>Comidas gourmet</span>
+                        </li>
+                    </ul>
+                    <button class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-semibold py-3 px-6 rounded-lg transition">
+                        Reservar Tour
+                    </button>
+                </div>
+
+                <!-- Tour 2 -->
+                <div class="travel-card glass-effect p-8 rounded-2xl border-2 border-purple-500 relative">
+                    <div class="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-purple-500 text-white px-4 py-1 rounded-full text-sm font-semibold">
+                        POPULAR
+                    </div>
+                    <div class="text-purple-400 text-4xl mb-4">
+                        <i class="fas fa-water"></i>
+                    </div>
+                    <h3 class="text-2xl font-semibold mb-3">Crucero Caribeño</h3>
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-xl font-bold">$1.250.000 CLP</span>
+                        <span class="bg-purple-500 text-white py-1 px-3 rounded-full text-sm">10 días</span>
+                    </div>
+                    <p class="text-gray-400 mb-4">
+                        Islas paradisíacas, playas vírgenes y actividades acuáticas.
+                    </p>
+                    <ul class="space-y-2 mb-6">
+                        <li class="flex items-center">
+                            <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                            <span>Camarote de lujo</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                            <span>Excursiones guiadas</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                            <span>Todo incluido</span>
+                        </li>
+                    </ul>
+                    <button class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-semibold py-3 px-6 rounded-lg transition">
+                        Reservar Tour
+                    </button>
+                </div>
+
+                <!-- Tour 3 -->
+                <div class="travel-card glass-effect p-8 rounded-2xl">
+                    <div class="text-pink-400 text-4xl mb-4">
+                        <i class="fas fa-city"></i>
+                    </div>
+                    <h3 class="text-2xl font-semibold mb-3">Tour Urbano Europeo</h3>
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-xl font-bold">$1.000.000 CLP</span>
+                        <span class="bg-pink-500 text-white py-1 px-3 rounded-full text-sm">12 días</span>
+                    </div>
+                    <p class="text-gray-400 mb-4">
+                        Ciudades históricas, museos, arquitectura y gastronomía.
+                    </p>
+                    <ul class="space-y-2 mb-6">
+                        <li class="flex items-center">
+                            <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                            <span>Hoteles boutique</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                            <span>Visitas culturales</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                            <span>Transporte público</span>
+                        </li>
+                    </ul>
+                    <button class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-semibold py-3 px-6 rounded-lg transition">
+                        Reservar Tour
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Experiences Section -->
+    <section id="experiences" class="section-padding bg-gray-800">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 mountain-line inline-block">Experiencias <span class="gradient-text">Únicas</span></h2>
+                <p class="text-gray-400 max-w-2xl mx-auto mt-8">
+                    Momentos especiales que harán de tu viaje algo inolvidable
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Experience 1 -->
+                <div class="experience-item glass-effect p-8 rounded-2xl text-center">
+                    <div class="text-5xl text-indigo-400 mb-4">
+                        <i class="fas fa-hot-tub"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Spa en las Nubes</h3>
+                    <p class="text-gray-400">
+                        Relájate en aguas termales con vistas espectaculares a las montañas.
+                    </p>
+                </div>
+                
+                <!-- Experience 2 -->
+                <div class="experience-item glass-effect p-8 rounded-2xl text-center">
+                    <div class="text-5xl text-purple-400 mb-4">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Cocina Local</h3>
+                    <p class="text-gray-400">
+                        Clases de cocina con ingredientes autóctonos y chefs locales.
+                    </p>
+                </div>
+                
+                <!-- Experience 3 -->
+                <div class="experience-item glass-effect p-8 rounded-2xl text-center">
+                    <div class="text-5xl text-pink-400 mb-4">
+                        <i class="fas fa-camera"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Fotografía Profesional</h3>
+                    <p class="text-gray-400">
+                        Sesiones fotográficas en los lugares más hermosos con fotógrafos expertos.
+                    </p>
+                </div>
+                
+                <!-- Experience 4 -->
+                <div class="experience-item glass-effect p-8 rounded-2xl text-center">
+                    <div class="text-5xl text-green-400 mb-4">
+                        <i class="fas fa-tree"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Senderismo Ecológico</h3>
+                    <p class="text-gray-400">
+                        Excursiones guiadas por rutas naturales con expertos en ecología.
+                    </p>
+                </div>
+                
+                <!-- Experience 5 -->
+                <div class="experience-item glass-effect p-8 rounded-2xl text-center">
+                    <div class="text-5xl text-yellow-400 mb-4">
+                        <i class="fas fa-moon"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Observación Astronómica</h3>
+                    <p class="text-gray-400">
+                        Noches bajo cielos despejados con telescopios profesionales.
+                    </p>
+                </div>
+                
+                <!-- Experience 6 -->
+                <div class="experience-item glass-effect p-8 rounded-2xl text-center">
+                    <div class="text-5xl text-red-400 mb-4">
+                        <i class="fas fa-fish"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Snorkel Marino</h3>
+                    <p class="text-gray-400">
+                        Descubre la vida submarina en arrecifes de coral protegidos.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Special Offer Section -->
+    <section class="section-padding bg-gradient-to-r from-indigo-900 to-purple-900">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold mb-4">Oferta Especial</h2>
+                <p class="text-xl text-gray-300 max-w-3xl mx-auto">
+                    ¡Reserva antes del 31 de marzo y obtén un 25% de descuento en tu próximo viaje!
+                </p>
+            </div>
+            
+            <div class="max-w-4xl mx-auto">
+                <div class="glass-effect rounded-2xl p-8 text-center">
+                    <h3 class="text-3xl font-bold mb-6">Cuenta Regresiva para la Oferta</h3>
+                    <div class="flex justify-center space-x-4">
+                        <div class="countdown-box">
+                            <div class="countdown-number" id="days">00</div>
+                            <div class="countdown-label">Días</div>
+                        </div>
+                        <div class="countdown-box">
+                            <div class="countdown-number" id="hours">00</div>
+                            <div class="countdown-label">Horas</div>
+                        </div>
+                        <div class="countdown-box">
+                            <div class="countdown-number" id="minutes">00</div>
+                            <div class="countdown-label">Minutos</div>
+                        </div>
+                        <div class="countdown-box">
+                            <div class="countdown-number" id="seconds">00</div>
+                            <div class="countdown-label">Segundos</div>
+                        </div>
+                    </div>
+                    <button class="mt-8 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-semibold py-4 px-12 rounded-full transition duration-300 transform hover:scale-105">
+                        Reservar Ahora
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reviews Section -->
+    <section id="reviews" class="section-padding">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 mountain-line inline-block">Opiniones de <span class="gradient-text">Viajeros</span></h2>
+                <p class="text-gray-400 max-w-2xl mx-auto mt-8">
+                    Lo que dicen nuestros clientes sobre sus experiencias
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Review 1 -->
+                <div class="review-card glass-effect p-8 rounded-2xl">
+                    <div class="rating mb-4">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p class="text-gray-300 mb-6 italic">
+                        "El tour por Santorini fue simplemente mágico. Cada momento fue perfectamente organizado y las vistas eran indescriptiblemente hermosas."
+                    </p>
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full mr-4"></div>
+                        <div>
+                            <h4 class="font-semibold">María Rodríguez</h4>
+                            <p class="text-gray-400 text-sm">Santorini, Grecia</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Review 2 -->
+                <div class="review-card glass-effect p-8 rounded-2xl">
+                    <div class="rating mb-4">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star-half-alt"></i>
+                    </div>
+                    <p class="text-gray-300 mb-6 italic">
+                        "El crucero caribeño superó todas mis expectativas. La atención fue impecable y cada isla ofreció algo único e inolvidable."
+                    </p>
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-gradient-to-r from-pink-500 to-rose-500 rounded-full mr-4"></div>
+                        <div>
+                            <h4 class="font-semibold">Carlos Mendoza</h4>
+                            <p class="text-gray-400 text-sm">Caribe Mexicano</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Review 3 -->
+                <div class="review-card glass-effect p-8 rounded-2xl">
+                    <div class="rating mb-4">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p class="text-gray-300 mb-6 italic">
+                        "La experiencia en Bali fue transformadora. Desde los templos hasta los arrozales, cada día fue una nueva aventura."
+                    </p>
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full mr-4"></div>
+                        <div>
+                            <h4 class="font-semibold">Ana López</h4>
+                            <p class="text-gray-400 text-sm">Bali, Indonesia</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="section-padding bg-gradient-to-br from-gray-900 to-gray-800">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 mountain-line inline-block">Contáctanos</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto mt-8">
+                    ¿Listo para comenzar tu próxima gran aventura? Planifiquemos juntos.
+                </p>
+            </div>
+            
+            <div class="max-w-4xl mx-auto">
+                <form class="glass-effect p-8 rounded-2xl">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div>
+                            <label class="block text-gray-300 mb-2">Nombre</label>
+                            <input type="text" class="w-full bg-gray-700 border border-gray-600 rounded-lg py-3 px-4 focus:outline-none focus:border-purple-500">
+                        </div>
+                        <div>
+                            <label class="block text-gray-300 mb-2">Email</label>
+                            <input type="email" class="w-full bg-gray-700 border border-gray-600 rounded-lg py-3 px-4 focus:outline-none focus:border-purple-500">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div>
+                            <label class="block text-gray-300 mb-2">Destino de Interés</label>
+                            <select class="w-full bg-gray-700 border border-gray-600 rounded-lg py-3 px-4 focus:outline-none focus:border-purple-500">
+                                <option value="">Selecciona un destino</option>
+                                <option value="santorini">Santorini, Grecia</option>
+                                <option value="bali">Bali, Indonesia</option>
+                                <option value="kenya">Safari, Kenia</option>
+                                <option value="caribbean">Caribe</option>
+                                <option value="europe">Europa</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-gray-300 mb-2">Fecha Prevista</label>
+                            <input type="date" class="w-full bg-gray-700 border border-gray-600 rounded-lg py-3 px-4 focus:outline-none focus:border-purple-500">
+                        </div>
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-gray-300 mb-2">Mensaje</label>
+                        <textarea rows="5" class="w-full bg-gray-700 border border-gray-600 rounded-lg py-3 px-4 focus:outline-none focus:border-purple-500"></textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-semibold py-4 px-6 rounded-lg hover:opacity-90 transition">
+                        Enviar Consulta
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-2xl font-bold gradient-text mb-4">Travel<span class="text-purple-400">Quest</span></h3>
+                    <p class="text-gray-400">
+                        Haciendo realidad tus sueños de viaje desde 2010.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Enlaces</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Inicio</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Destinos</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Tours</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Contacto</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Destinos</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Europa</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Asia</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">América</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">África</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Contacto</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li class="flex items-center">
+                            <i class="fas fa-map-marker-alt mr-3"></i>
+                            <span>Av. Viajeros 123, Ciudad Turística</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-phone mr-3"></i>
+                            <span>+1 (555) 123-4567</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-envelope mr-3"></i>
+                            <span>info@travelquest.com</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-clock mr-3"></i>
+                            <span>Lun-Vie: 9AM-6PM</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-12 pt-8 text-center text-gray-500">
+                <p>&copy; 2023 TravelQuest. Todos los derechos reservados.</p>
+                <p class="mt-2">Diseñado con ❤️ por <span class="gradient-text">LMMG</span></p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Registrar plugin de ScrollTrigger
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Configuración general de ScrollTrigger
+        ScrollTrigger.config({
+            limitCallbacks: true
+        });
+
+        // Animación de aparición para elementos al hacer scroll
+        const fadeUpElements = document.querySelectorAll('.scroll-animation');
+
+        fadeUpElements.forEach(element => {
+            gsap.fromTo(element,
+                { opacity: 0, y: 50 },
+                {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.8,
+                    ease: "power2.out",
+                    scrollTrigger: {
+                        trigger: element,
+                        start: "top 85%",
+                        end: "bottom 10%",
+                        toggleActions: "play none none reverse"
+                    }
+                }
+            );
+        });
+
+        // Animación para las tarjetas de destinos
+        const destinationCards = document.querySelectorAll('.travel-card');
+
+        destinationCards.forEach((card, index) => {
+            gsap.fromTo(card,
+                { opacity: 0, y: 30, scale: 0.9, rotationY: -15 },
+                {
+                    opacity: 1,
+                    y: 0,
+                    scale: 1,
+                    rotationY: 0,
+                    duration: 0.8,
+                    ease: "back.out(1.7)",
+                    delay: index * 0.15,
+                    scrollTrigger: {
+                        trigger: card,
+                        start: "top 85%",
+                        end: "bottom 10%",
+                        toggleActions: "play none none reverse"
+                    }
+                }
+            );
+        });
+
+        // Efecto parallax sutil para el hero
+        gsap.to(".visual-content", {
+            y: -50,
+            ease: "none",
+            scrollTrigger: {
+                trigger: ".hero-bg",
+                start: "top top",
+                end: "bottom top",
+                scrub: true
+            }
+        });
+
+        // Animación para los números de estadísticas
+        const stats = document.querySelectorAll('.stat-item');
+
+        stats.forEach(stat => {
+            gsap.fromTo(stat.querySelector('h3'),
+                { innerText: 0 },
+                {
+                    innerText: stat.querySelector('h3').textContent,
+                    duration: 2,
+                    snap: { innerText: 1 },
+                    scrollTrigger: {
+                        trigger: stat,
+                        start: "top 85%",
+                        end: "bottom 10%",
+                        toggleActions: "play none none reverse"
+                    }
+                }
+            );
+        });
+
+        // Funcionalidad del contador regresivo
+        function updateCountdown() {
+            // Fecha límite: 31 de marzo de 2024 (ejemplo)
+            const targetDate = new Date('March 31, 2024 23:59:59').getTime();
+            const now = new Date().getTime();
+            const distance = targetDate - now;
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById('days').innerText = days.toString().padStart(2, '0');
+            document.getElementById('hours').innerText = hours.toString().padStart(2, '0');
+            document.getElementById('minutes').innerText = minutes.toString().padStart(2, '0');
+            document.getElementById('seconds').innerText = seconds.toString().padStart(2, '0');
+        }
+
+        // Actualizar el contador cada segundo
+        setInterval(updateCountdown, 1000);
+        updateCountdown(); // Llamar inmediatamente para mostrar valores iniciales
+
+        // Efecto de entrada para el header
+        gsap.from("header", {
+            y: -100,
+            opacity: 0,
+            duration: 1,
+            ease: "power2.out",
+            scrollTrigger: {
+                trigger: "header",
+                start: "top -10%",
+                toggle: false
+            }
+        });
+
+        // Efecto de texto animado en el hero
+        gsap.from(".text-content h1", {
+            x: -100,
+            opacity: 0,
+            duration: 1,
+            ease: "power2.out",
+            scrollTrigger: {
+                trigger: ".text-content h1",
+                start: "top 90%",
+                toggleActions: "play none none reverse"
+            }
+        });
+
+        gsap.from(".text-content p", {
+            x: -100,
+            opacity: 0,
+            duration: 1,
+            delay: 0.2,
+            ease: "power2.out",
+            scrollTrigger: {
+                trigger: ".text-content p",
+                start: "top 90%",
+                toggleActions: "play none none reverse"
+            }
+        });
+
+        gsap.from(".text-content button", {
+            y: 50,
+            opacity: 0,
+            duration: 0.8,
+            delay: 0.4,
+            ease: "power2.out",
+            stagger: 0.2,
+            scrollTrigger: {
+                trigger: ".text-content button",
+                start: "top 90%",
+                toggleActions: "play none none reverse"
+            }
+        });
+
+        // Efecto para el elemento visual en el hero
+        gsap.from(".visual-content .relative", {
+            scale: 0,
+            rotation: 180,
+            duration: 1.5,
+            ease: "elastic.out(1, 0.5)",
+            scrollTrigger: {
+                trigger: ".visual-content",
+                start: "top 90%",
+                toggleActions: "play none none reverse"
+            }
+        });
+
+        // Efecto de entrada para secciones completas
+        gsap.utils.toArray("section").forEach((section, i) => {
+            gsap.from(section, {
+                y: 50,
+                opacity: 0,
+                duration: 1,
+                ease: "power2.out",
+                scrollTrigger: {
+                    trigger: section,
+                    start: "top 85%",
+                    toggleActions: "play none none reverse"
+                }
+            });
+        });
+
+        // Efecto de scroll indicator
+        const scrollIndicator = document.createElement('div');
+        scrollIndicator.innerHTML = '<i class="fas fa-chevron-down text-2xl"></i>';
+        scrollIndicator.classList.add('scroll-indicator', 'fixed', 'bottom-8', 'left-1/2', 'transform', '-translate-x-1/2', 'animate-bounce', 'z-50');
+        scrollIndicator.style.color = '#4f46e5';
+        document.body.appendChild(scrollIndicator);
+
+        gsap.to(scrollIndicator, {
+            y: -20,
+            duration: 1,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut"
+        });
+
+        // Remover el indicador cuando se hace scroll
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 100) {
+                gsap.to(scrollIndicator, {
+                    opacity: 0,
+                    duration: 0.5,
+                    onComplete: () => {
+                        scrollIndicator.style.display = 'none';
+                    }
+                });
+            } else {
+                scrollIndicator.style.display = 'block';
+                gsap.to(scrollIndicator, { opacity: 1, duration: 0.5 });
+            }
+        });
+
+        // Efecto de parallax para las tarjetas de destinos
+        gsap.utils.toArray('.trip-card').forEach(card => {
+            gsap.fromTo(card,
+                { y: 50, opacity: 0.7 },
+                {
+                    y: 0,
+                    opacity: 1,
+                    scrollTrigger: {
+                        trigger: card,
+                        start: "top 90%",
+                        end: "bottom 20%",
+                        scrub: true
+                    }
+                }
+            );
+        });
+
+        // Efecto de flip para las tarjetas de tours
+        gsap.utils.toArray('.travel-card').forEach(tour => {
+            gsap.fromTo(tour,
+                { opacity: 0, rotationY: -90 },
+                {
+                    opacity: 1,
+                    rotationY: 0,
+                    duration: 1,
+                    ease: "back.out(1.7)",
+                    scrollTrigger: {
+                        trigger: tour,
+                        start: "top 85%",
+                        toggleActions: "play none none reverse"
+                    }
+                }
+            );
+        });
+
+        // Efecto para las estrellas de rating
+        gsap.utils.toArray('.rating').forEach(rating => {
+            gsap.fromTo(rating,
+                { scale: 0.5, opacity: 0 },
+                {
+                    scale: 1,
+                    opacity: 1,
+                    duration: 0.5,
+                    stagger: 0.1,
+                    ease: "bounce.out",
+                    scrollTrigger: {
+                        trigger: rating,
+                        start: "top 90%",
+                        toggleActions: "play none none reverse"
+                    }
+                }
+            );
+        });
+    </script>
+</body>
+</html>
